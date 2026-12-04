@@ -8,15 +8,11 @@ Membaca dari HP lalu mengirim otomatis ke dashboard lewat BLE ("HRJ Dashboard"):
 - Jam          : jam HP dikirim saat tersambung (karena GPS dimatikan)
 
 ## Cara membangun APK (tanpa Android Studio)
-1. Buka github.com > New repository > nama `HRJ-Link` > Create.
-2. Di halaman repo: Add file > Upload files. Seret SEMUA isi folder ini (termasuk folder `.github`
-   dan `app`) lalu Commit changes.
-   Jika folder `.github` tidak ikut terunggah: Add file > Create new file, ketik nama
-   `.github/workflows/build.yml`, lalu tempel isi berkas itu.
-3. Buka tab **Actions**. Build jalan sendiri, tunggu sekitar 5-10 menit sampai hijau.
-   Jika merah, buka langkah yang gagal dan kirim tulisan error-nya.
-4. Di halaman repo, kolom kanan **Releases** > build terbaru > unduh `app-debug.apk` di HP.
-5. Pasang APK (izinkan "pasang dari sumber tidak dikenal" bila diminta).
+1. Ekstrak ZIP ini terlebih dahulu.
+2. Unggah **seluruh isi folder hasil ekstrak** ke root repository `HRJ-Link`, bukan folder pembungkus `HRJ-Link`.
+3. Pastikan di halaman utama repository terlihat folder `app` dan `.github`, serta file `settings.gradle.kts`.
+4. Commit changes. Buka tab **Actions**; workflow akan berjalan otomatis.
+5. Jika berhasil, unduh `app-debug.apk` dari Artifacts atau bagian Releases.
 
 ## Pemakaian pertama di HP
 1. Buka HRJ Link. Tekan tombol 1 (izin), izinkan semuanya.
