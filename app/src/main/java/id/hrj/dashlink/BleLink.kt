@@ -51,7 +51,7 @@ object BleLink {
     var onReady: (() -> Unit)? = null
 
     fun log(s: String) { main.post { onLog?.invoke(s) } }
-    private fun setState(s: String) { state = s; onState?.invoke(s) }
+    private fun updateState(s: String) { state = s; onState?.invoke(s) }
 
     fun start(c: Context) {
         main.post {
@@ -70,7 +70,7 @@ object BleLink {
             stopScan()
             gatt?.let { it.disconnect(); it.close() }
             gatt = null; rx = null; queue.clear(); writing = false
-            setState("Berhenti")
+            updateState("Berhenti")
         }
     }
 
@@ -81,7 +81,7 @@ object BleLink {
         val ad = (c.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
         val sc = ad?.bluetoothLeScanner
         if (ad == null || !ad.isEnabled || sc == null) {
-            setState("Bluetooth HP mati / belum diizinkan")
+            updateState("Bluetooth HP mati / belum diizinkan")
             main.postDelayed({ scan() }, 4000)
             return
         }
@@ -93,9 +93,9 @@ object BleLink {
         try {
             sc.startScan(filters, st, scanCb)
             scanning = true
-            setState("Mencari dashboard...")
+         updateState("Mencari dashboard...")
         } catch (e: SecurityException) {
-            setState("Izin Bluetooth belum diberikan")
+            updateState("Izin Bluetooth belum diberikan")
             main.postDelayed({ scan() }, 4000)
             return
         }
@@ -123,7 +123,7 @@ object BleLink {
         override fun onScanFailed(errorCode: Int) {
             main.post {
                 scanning = false
-                setState("Scan gagal (kode $errorCode)")
+                updateState("Scan gagal (kode $errorCode)")
                 main.postDelayed({ scan() }, 4000)
             }
         }
@@ -132,7 +132,7 @@ object BleLink {
     // ---------------------------------------------------------------- koneksi
     private fun connect(dev: BluetoothDevice) {
         val c = ctx ?: return
-        setState("Menyambung ke dashboard...")
+        updateState("Menyambung ke dashboard...")
         gatt = dev.connectGatt(c, false, gattCb, BluetoothDevice.TRANSPORT_LE)
     }
 
@@ -140,16 +140,16 @@ object BleLink {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             main.post {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
-                    setState("Terhubung, membaca layanan...")
+                    updateState("Terhubung, membaca layanan...")
                     g.discoverServices()
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     g.close()
                     if (gatt === g) { gatt = null; rx = null; queue.clear(); writing = false }
                     if (running) {
-                        setState("Terputus, mencari lagi...")
+                        updateState("Terputus, mencari lagi...")
                         main.postDelayed({ scan() }, 2000)
                     } else {
-                        setState("Berhenti")
+                        updateState("Berhenti")
                     }
                 }
             }
@@ -161,7 +161,7 @@ object BleLink {
                 val r = s?.getCharacteristic(RX_UUID)
                 val t = s?.getCharacteristic(TX_UUID)
                 if (r == null || t == null) {
-                    setState("Layanan dashboard tidak ditemukan")
+                    updateState("Layanan dashboard tidak ditemukan")
                     g.disconnect()
                     return@post
                 }
@@ -203,7 +203,7 @@ object BleLink {
     }
 
     private fun ready() {
-        setState("Terhubung ke dashboard")
+        updateState("Terhubung ke dashboard")
         send("TIME|${System.currentTimeMillis() / 1000}")
         onReady?.invoke()
     }
