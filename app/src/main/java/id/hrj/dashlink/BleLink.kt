@@ -58,7 +58,7 @@ object BleLink {
             ctx = c.applicationContext
             if (!running) {
                 running = true
-                setState("Mencari dashboard...")
+                updateState("Mencari dashboard...")
                 scan()
             }
         }
