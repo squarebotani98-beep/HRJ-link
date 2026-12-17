@@ -41,6 +41,7 @@ class NotifListener : NotificationListenerService() {
     private val cbs = HashMap<MediaController, MediaController.Callback>()
     private val recent = HashMap<String, Long>()
     var lastMus = ""
+    var lastCall = ""
     var lastNav = ""
 
     private val sessionsListener =
@@ -122,6 +123,10 @@ class NotifListener : NotificationListenerService() {
         if (sbn.packageName == MAPS && (sbn.notification.flags and Notification.FLAG_ONGOING_EVENT) != 0) {
             lastNav = ""
             BleLink.send("NAV|0|||")
+        if (sbn.notification.category == Notification.CATEGORY_CALL) {
+    lastCall = ""
+    BleLink.send("CALL|END|")
+        }
         }
     }
 
@@ -139,8 +144,14 @@ class NotifListener : NotificationListenerService() {
             return
         }
         if (n.category == Notification.CATEGORY_CALL) {
-            if (title.isNotBlank()) { CallInfo.name = title; CallInfo.refresh() }
-            return
+    if (title.isNotBlank()) {
+        CallInfo.name = title
+        CallInfo.refresh()
+        val line = "CALL|IN|${ascii(title, 20)}"
+        if (line != lastCall) { lastCall = line; BleLink.send(line) }
+    }
+    return
+}
         }
         if (ongoing || (n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
         val cat = n.category
@@ -165,7 +176,7 @@ class NotifListener : NotificationListenerService() {
     // ---------------------------------------------------------------- Google Maps
     private fun maps(e: Bundle, title: String, text: String) {
         val sub = e.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString() ?: ""
-        val big = e.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
+        val  = e.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
         BleLink.log("MAPS judul=[$title] teks=[$text] sub=[$sub] besar=[$big]")
         val all = "$title $text $big"
         val low = all.lowercase()
