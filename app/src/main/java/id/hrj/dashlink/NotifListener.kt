@@ -127,7 +127,6 @@ class NotifListener : NotificationListenerService() {
     lastCall = ""
     BleLink.send("CALL|END|")
         }
-        }
     }
 
     private fun handle(sbn: StatusBarNotification) {
@@ -151,7 +150,6 @@ class NotifListener : NotificationListenerService() {
         if (line != lastCall) { lastCall = line; BleLink.send(line) }
     }
     return
-}
         }
         if (ongoing || (n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
         val cat = n.category
