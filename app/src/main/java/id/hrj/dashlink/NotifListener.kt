@@ -118,17 +118,19 @@ class NotifListener : NotificationListenerService() {
 
     // ---------------------------------------------------------------- notifikasi
     override fun onNotificationPosted(sbn: StatusBarNotification) { handle(sbn) }
-
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (sbn.packageName == MAPS && (sbn.notification.flags and Notification.FLAG_ONGOING_EVENT) != 0) {
             lastNav = ""
             BleLink.send("NAV|0|||")
-        if (sbn.notification.category == Notification.CATEGORY_CALL) {
-    lastCall = ""
-    BleLink.send("CALL|END|")
         }
+        if (sbn.notification.category == Notification.CATEGORY_CALL) {
+            lastCall = ""
+            BleLink.send("CALL|END|")
         }
     }
+
+    private fun handle(sbn: StatusBarNotification) {
+    
 
     private fun handle(sbn: StatusBarNotification) {
         val n = sbn.notification ?: return
