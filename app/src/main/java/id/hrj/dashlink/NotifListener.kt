@@ -16,7 +16,7 @@ import android.service.notification.StatusBarNotification
  *  - Google Maps  -> NAV|arah|jarak|teks|ETA
  *  - sesi media   -> MUS|1/0|judul|artis
  *  - notifikasi lain -> NTF|aplikasi|judul|isi
- *  - notifikasi dialer -> nama penelepon
+ *  - notifikasi dialer/WhatsApp call -> CALL|IN|nama dan CALL|END|
  */
 class NotifListener : NotificationListenerService() {
 
@@ -41,8 +41,8 @@ class NotifListener : NotificationListenerService() {
     private val cbs = HashMap<MediaController, MediaController.Callback>()
     private val recent = HashMap<String, Long>()
     var lastMus = ""
-    var lastCall = ""
     var lastNav = ""
+    var lastCall = ""
 
     private val sessionsListener =
         MediaSessionManager.OnActiveSessionsChangedListener { list -> setControllers(list ?: emptyList()) }
@@ -118,6 +118,7 @@ class NotifListener : NotificationListenerService() {
 
     // ---------------------------------------------------------------- notifikasi
     override fun onNotificationPosted(sbn: StatusBarNotification) { handle(sbn) }
+
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (sbn.packageName == MAPS && (sbn.notification.flags and Notification.FLAG_ONGOING_EVENT) != 0) {
             lastNav = ""
@@ -128,9 +129,6 @@ class NotifListener : NotificationListenerService() {
             BleLink.send("CALL|END|")
         }
     }
-
-    private fun handle(sbn: StatusBarNotification) {
-    
 
     private fun handle(sbn: StatusBarNotification) {
         val n = sbn.notification ?: return
@@ -146,13 +144,13 @@ class NotifListener : NotificationListenerService() {
             return
         }
         if (n.category == Notification.CATEGORY_CALL) {
-    if (title.isNotBlank()) {
-        CallInfo.name = title
-        CallInfo.refresh()
-        val line = "CALL|IN|${ascii(title, 20)}"
-        if (line != lastCall) { lastCall = line; BleLink.send(line) }
-    }
-    return
+            if (title.isNotBlank()) {
+                CallInfo.name = title
+                CallInfo.refresh()
+                val line = "CALL|IN|${ascii(title, 20)}"
+                if (line != lastCall) { lastCall = line; BleLink.send(line) }
+            }
+            return
         }
         if (ongoing || (n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
         val cat = n.category
@@ -177,7 +175,7 @@ class NotifListener : NotificationListenerService() {
     // ---------------------------------------------------------------- Google Maps
     private fun maps(e: Bundle, title: String, text: String) {
         val sub = e.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString() ?: ""
-        val  = e.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
+        val big = e.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
         BleLink.log("MAPS judul=[$title] teks=[$text] sub=[$sub] besar=[$big]")
         val all = "$title $text $big"
         val low = all.lowercase()
