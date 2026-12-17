@@ -127,6 +127,7 @@ class NotifListener : NotificationListenerService() {
     lastCall = ""
     BleLink.send("CALL|END|")
         }
+        }
     }
 
     private fun handle(sbn: StatusBarNotification) {
