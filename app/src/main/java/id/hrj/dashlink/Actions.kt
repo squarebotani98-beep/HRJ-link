@@ -14,6 +14,8 @@ object Actions {
         when (p.getOrNull(0)) {
             "MEDIA" -> NotifListener.mediaCommand(p.getOrNull(1) ?: "")
             "CALL" -> call(ctx, p.getOrNull(1) ?: "")
+            "RIDE" -> Extras.ride(p.getOrNull(1) == "1")
+            "AR" -> Extras.toggleReply(ctx)
         }
     }
 

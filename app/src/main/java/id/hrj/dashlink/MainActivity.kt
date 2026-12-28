@@ -70,6 +70,7 @@ class MainActivity : Activity() {
                 addLog("Gagal memulai layanan: " + t.message)
             }
         })
+        root.addView(makeButton("Buka lokasi parkir terakhir") { Extras.openPark(this) })
         root.addView(makeButton("Hentikan") { stopService(Intent(this, LinkService::class.java)) })
         root.addView(makeButton("Atur hemat baterai (pilih HRJ Link: tanpa pembatasan)") {
             startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
@@ -149,9 +150,9 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 31) {
             list.add(Manifest.permission.BLUETOOTH_SCAN)
             list.add(Manifest.permission.BLUETOOTH_CONNECT)
-        } else {
-            list.add(Manifest.permission.ACCESS_FINE_LOCATION)
         }
+        list.add(Manifest.permission.ACCESS_FINE_LOCATION)
+        list.add(Manifest.permission.ACCESS_COARSE_LOCATION)
         if (Build.VERSION.SDK_INT >= 33) list.add(Manifest.permission.POST_NOTIFICATIONS)
         list.add(Manifest.permission.READ_PHONE_STATE)
         list.add(Manifest.permission.ANSWER_PHONE_CALLS)

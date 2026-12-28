@@ -35,23 +35,34 @@ class LinkService : Service() {
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+            var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            }
+            try {
+                startForeground(1, n, type)
+            } catch (e: SecurityException) {
+                // dimulai dari boot: lokasi belum boleh, jalan tanpa lokasi
+                startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+            }
         } else {
             startForeground(1, n)
         }
         BleLink.onLine = { line -> Actions.handle(this, line) }
-        BleLink.onReady = { NotifListener.resend(); CallInfo.push() }
+        BleLink.onReady = { NotifListener.resend(); CallInfo.push(); Extras.push(this) }
         BleLink.start(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         registerCall()
+        Extras.start(this)
         return START_STICKY
     }
 
     override fun onDestroy() {
         BleLink.onLine = null
         BleLink.onReady = null
+        Extras.stop()
         BleLink.stop()
         super.onDestroy()
     }

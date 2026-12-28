@@ -159,6 +159,7 @@ class NotifListener : NotificationListenerService() {
         if (pkg == "android" || pkg == "com.android.systemui") return
         if (title.isBlank() && text.isBlank()) return
 
+        Extras.autoReply(this, sbn)
         val key = "$pkg|$title|$text"
         val now = System.currentTimeMillis()
         val last = recent[key]
