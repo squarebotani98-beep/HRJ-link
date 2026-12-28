@@ -10,9 +10,9 @@ android {
     defaultConfig {
         applicationId = "id.hrj.dashlink"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        targetSdk = 32
+        versionCode = 4
+        versionName = "1.3"
     }
     buildTypes {
         release { isMinifyEnabled = false }
