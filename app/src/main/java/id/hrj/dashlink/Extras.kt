@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.RemoteInput
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -32,6 +33,34 @@ object Extras {
     private var loc: Location? = null
     private var lastWx = 0L
     private val replied = HashMap<String, Long>()
+    private var testUntil = 0L
+
+    fun testMode() {
+        testUntil = System.currentTimeMillis() + 2 * 60000
+        replied.clear()
+        BleLink.log("Mode tes 2 menit: kirim chat pribadi ke HP ini")
+    }
+
+    fun parkNow(c: Context) { savePark(c); push(c) }
+
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    fun toggleBt(c: Context) {
+        val a = c.getSystemService(BluetoothManager::class.java)?.adapter ?: return
+        if (!WifiLink.connected) { BleLink.log("Intercom BT butuh sambungan WiFi"); return }
+        try {
+            if (a.isEnabled) {
+                BleLink.stop()
+                h.postDelayed({ a.disable() }, 500)
+            } else {
+                a.enable()
+                h.postDelayed({ BleLink.start(c.applicationContext) }, 4000)
+            }
+        } catch (e: SecurityException) {
+            BleLink.log("Izin Bluetooth belum diberikan")
+        }
+        h.postDelayed({ BleLink.send("BTS|${if (a.isEnabled) 1 else 0}") }, 2500)
+    }
 
     private fun prefs(c: Context) = c.getSharedPreferences("extras", Context.MODE_PRIVATE)
 
@@ -91,6 +120,8 @@ object Extras {
         val t = prefs(c).getString("parkTime", null)
         if (t != null) BleLink.send("PARK|$t|${prefs(c).getString("parkPos", "")}")
         lastWx = 0L
+        val on = c.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
+        BleLink.send("BTS|${if (on) 1 else 0}")
     }
 
     private fun savePark(c: Context) {
@@ -130,7 +161,8 @@ object Extras {
 
     fun autoReply(c: Context, sbn: StatusBarNotification) {
         val n = sbn.notification
-        if (!riding || System.currentTimeMillis() - lastBeat > 15000) return
+        val t = System.currentTimeMillis()
+        if (t > testUntil && (!riding || t - lastBeat > 15000)) return
         if (!prefs(c).getBoolean("reply", false) || n.category != Notification.CATEGORY_MESSAGE) return
         if (n.extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false)) return
         val key = sbn.packageName + "|" + n.extras.getCharSequence(Notification.EXTRA_TITLE)

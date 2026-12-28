@@ -71,6 +71,8 @@ class MainActivity : Activity() {
             }
         })
         root.addView(makeButton("Buka lokasi parkir terakhir") { Extras.openPark(this) })
+        root.addView(makeButton("Tes balas otomatis (2 menit)") { Extras.testMode() })
+        root.addView(makeButton("Simpan lokasi parkir sekarang") { Extras.parkNow(this) })
         root.addView(makeButton("Hentikan") { stopService(Intent(this, LinkService::class.java)) })
         root.addView(makeButton("Atur hemat baterai (pilih HRJ Link: tanpa pembatasan)") {
             startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))

@@ -51,6 +51,7 @@ class LinkService : Service() {
         BleLink.onLine = { line -> Actions.handle(this, line) }
         BleLink.onReady = { NotifListener.resend(); CallInfo.push(); Extras.push(this) }
         BleLink.start(this)
+        WifiLink.start()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -63,6 +64,7 @@ class LinkService : Service() {
         BleLink.onLine = null
         BleLink.onReady = null
         Extras.stop()
+        WifiLink.stop()
         BleLink.stop()
         super.onDestroy()
     }

@@ -209,7 +209,7 @@ object BleLink {
     }
 
     // ---------------------------------------------------------------- kirim
-    fun send(line: String) { main.post { enqueue(line) } }
+    fun send(line: String) { main.post { if (!WifiLink.send(line)) enqueue(line) } }
 
     private fun enqueue(line: String) {
         if (rx == null || gatt == null) return
