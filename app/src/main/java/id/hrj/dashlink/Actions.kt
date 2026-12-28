@@ -16,6 +16,7 @@ object Actions {
             "CALL" -> call(ctx, p.getOrNull(1) ?: "")
             "RIDE" -> Extras.ride(p.getOrNull(1) == "1")
             "AR" -> Extras.toggleReply(ctx)
+            "MAP" -> MapSender.want(ctx, p.getOrNull(1) == "1")
             "BT" -> Extras.toggleBt(ctx)
         }
     }

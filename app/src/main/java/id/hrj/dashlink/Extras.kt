@@ -31,6 +31,7 @@ object Extras {
     private var rode = false
     private var lastBeat = 0L
     private var loc: Location? = null
+    val location: Location? get() = loc
     private var lastWx = 0L
     private val replied = HashMap<String, Long>()
     private var testUntil = 0L
@@ -90,7 +91,7 @@ object Extras {
         if (c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             val lm = c.getSystemService(LocationManager::class.java)
             for (p in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
-                try { lm.requestLocationUpdates(p, 10000L, 10f, locListener, Looper.getMainLooper()) }
+                try { lm.requestLocationUpdates(p, 2000L, 3f, locListener, Looper.getMainLooper()) }
                 catch (e: Exception) { BleLink.log("Lokasi $p tidak tersedia") }
             }
         }

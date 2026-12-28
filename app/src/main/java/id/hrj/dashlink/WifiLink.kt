@@ -67,6 +67,19 @@ object WifiLink {
         return true
     }
 
+    fun sendFrame(w: Int, h: Int, data: ByteArray) {
+        val o = out ?: return
+        writer.execute {
+            try {
+                o.write("MAPF|$w|$h\n".toByteArray())
+                o.write(data)
+                o.flush()
+            } catch (e: Exception) {
+                if (out === o) out = null
+            }
+        }
+    }
+
     fun stop() {
         try { client?.close(); server?.close() } catch (e: Exception) { }
         client = null; out = null; server = null

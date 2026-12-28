@@ -122,6 +122,7 @@ class NotifListener : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (sbn.packageName == MAPS && (sbn.notification.flags and Notification.FLAG_ONGOING_EVENT) != 0) {
             lastNav = ""
+            MapSender.nav("", "")
             BleLink.send("NAV|0|||")
         }
         if (sbn.notification.category == Notification.CATEGORY_CALL) {
@@ -190,6 +191,7 @@ class NotifListener : NotificationListenerService() {
         val onlyDist = Regex("^\\d[\\d.,]*\\s?(km|mi|ft|m)$")
         val instr = listOf(title, text, big).map { it.trim() }
             .firstOrNull { it.isNotEmpty() && !onlyDist.matches(it) } ?: title
+        MapSender.nav(dist, instr)
         val line = "NAV|$arrow|${ascii(dist, 10)}|${ascii(instr, 40)}|${ascii(sub, 24)}"
         if (line != lastNav) { lastNav = line; BleLink.send(line) }
     }

@@ -63,6 +63,7 @@ class LinkService : Service() {
     override fun onDestroy() {
         BleLink.onLine = null
         BleLink.onReady = null
+        MapSender.want(this, false)
         Extras.stop()
         WifiLink.stop()
         BleLink.stop()
